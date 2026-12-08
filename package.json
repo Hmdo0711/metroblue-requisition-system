@@ -7,7 +7,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "setup": "prisma migrate deploy && prisma db seed",
+    "setup": "node scripts/ensure-env.mjs && prisma migrate deploy && prisma db seed",
     "db:reset": "prisma migrate reset --force",
     "generate-recurring": "tsx scripts/generate-recurring.ts",
     "test": "vitest run",
