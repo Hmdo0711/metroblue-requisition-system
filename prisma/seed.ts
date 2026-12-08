@@ -4,9 +4,10 @@ import { PrismaClient, type Role } from "@prisma/client";
 const prisma = new PrismaClient();
 
 const users: { name: string; email: string; password: string; role: Role }[] = [
-  { name: "Ada Admin", email: "admin@metroblue.test", password: "Admin123!", role: "ADMIN" },
+  { name: "Admin 1", email: "admin@metroblue.test", password: "Admin123!", role: "ADMIN" },
+  { name: "Admin 2", email: "admin2@metroblue.test", password: "Admin123!", role: "ADMIN" },
   { name: "Sam Staff", email: "sam@metroblue.test", password: "Staff123!", role: "STAFF" },
-  { name: "Tola Staff", email: "tola@metroblue.test", password: "Staff123!", role: "STAFF" },
+  { name: "John Staff", email: "john@metroblue.test", password: "Staff123!", role: "STAFF" },
 ];
 
 async function main() {
