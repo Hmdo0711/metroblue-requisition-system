@@ -1,0 +1,146 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  STAFF
+  ADMIN
+}
+
+enum Status {
+  PENDING
+  UNDER_REVIEW
+  APPROVED
+  REJECTED
+}
+
+enum Currency {
+  NGN
+  USD
+  GBP
+}
+
+enum Category {
+  PROCUREMENT
+  OPERATIONS
+  MARKETING
+  TRAINING
+  OTHER
+}
+
+enum Priority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+enum Frequency {
+  WEEKLY
+  MONTHLY
+  QUARTERLY
+}
+
+enum SeriesStatus {
+  ACTIVE
+  PAUSED
+  STOPPED
+  COMPLETED
+}
+
+enum ActivityAction {
+  CREATED
+  EDITED
+  STATUS_CHANGED
+  SERIES_PAUSED
+  SERIES_RESUMED
+  SERIES_STOPPED
+}
+
+model User {
+  id           String            @id @default(cuid())
+  name         String
+  email        String            @unique
+  passwordHash String
+  role         Role              @default(STAFF)
+  createdAt    DateTime          @default(now())
+  requisitions Requisition[]
+  series       RecurringSeries[]
+  activities   ActivityLog[]
+}
+
+model Requisition {
+  id               String           @id @default(cuid())
+  title            String
+  description      String
+  amount           Decimal
+  currency         Currency
+  category         Category
+  priority         Priority
+  /// 1 = low ... 4 = urgent, kept in step with priority so "sort by priority" is by urgency, not alphabetical
+  priorityRank     Int
+  status           Status           @default(PENDING)
+  createdById      String
+  createdBy        User             @relation(fields: [createdById], references: [id])
+  seriesId         String?
+  series           RecurringSeries? @relation(fields: [seriesId], references: [id])
+  /// 0 = the original, 1, 2, 3 ... = generated copies
+  occurrenceNumber Int?
+  /// The date this occurrence was due
+  scheduledFor     DateTime?
+  deletedAt        DateTime?
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+  activities       ActivityLog[]
+
+  @@unique([seriesId, occurrenceNumber])
+  @@index([status])
+  @@index([createdById])
+  @@index([createdAt])
+}
+
+model RecurringSeries {
+  id             String        @id @default(cuid())
+  ownerId        String
+  owner          User          @relation(fields: [ownerId], references: [id])
+  frequency      Frequency
+  /// Date of the original; occurrence k is due on anchorDate + k steps
+  anchorDate     DateTime
+  endDate        DateTime?
+  /// Copies to make, not counting the original
+  maxRepeats     Int?
+  generatedCount Int           @default(0)
+  nextOccurrence Int           @default(1)
+  nextRunDate    DateTime
+  status         SeriesStatus  @default(ACTIVE)
+  pausedAt       DateTime?
+  stoppedAt      DateTime?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  requisitions   Requisition[]
+
+  @@index([status, nextRunDate])
+}
+
+model ActivityLog {
+  id            String         @id @default(cuid())
+  requisitionId String
+  requisition   Requisition    @relation(fields: [requisitionId], references: [id])
+  /// Empty means the system (the recurring generator)
+  actorId       String?
+  actor         User?          @relation(fields: [actorId], references: [id])
+  action        ActivityAction
+  fromStatus    Status?
+  toStatus      Status?
+  note          String?
+  /// JSON array of { field, from, to } for edits
+  changes       String?
+  createdAt     DateTime       @default(now())
+
+  @@index([requisitionId, createdAt])
+}
