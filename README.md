@@ -83,21 +83,13 @@ npm test
 
 ## Walking through the five demo checks
 
-1. Sign in as **sam@metroblue.test**, click **New requisition**, fill it in and save: it shows **Pending**.
-   Sign out, sign in as **admin@metroblue.test**, open it, choose **Approved**, write a note and click
-   **Update status**. The **Activity** timeline shows Sam's "created" and Admin 1's "changed status from
-   Pending to Approved" with the note, each with the time.
-2. As Sam, the list shows only Sam's requisitions, and there are no status controls. Opening one of
-   John's requisitions by URL shows "Not found". (The server enforces this, not only the screen.)
-3. As Sam, create a requisition with **Repeat: Monthly**, ending after e.g. 6 repeats. Then run
-   `npm run generate-recurring -- --date=<one month from today>`, for example `--date=2027-01-07` if you
-   created it on 7 December 2026. Refresh: the new copy appears with a **↻ Recurring** badge; click the badge
-   or **View series** to see it linked to the original. Run the same command again: "Nothing created".
-4. On the **Series** page click **Stop series** and confirm. Run the command again with any later date: nothing
-   is created, and the existing requisitions are unchanged.
-5. On the list, search, filter by status or dates, sort by any column, change the page size, then click
-   **Export CSV**. The file has every matching row (not just the current page) in the same order, with labels
-   such as "Under Review", "Procurement" and "Urgent".
+These are the five checks the supervisor will run at the final demo. All five must pass.
+1.	Log in as staff, create a requisition and see it Pending. Log in as admin, approve it with a note, and the timeline shows both events.
+2.	A staff member cannot see another staff member's requisitions, and cannot approve anything.
+3.	Create a monthly recurring requisition and run the generate command. The next requisition appears, linked to the original. Run it again the same day and nothing new appears.
+4.	Stop the series. No future requisitions are created, and the existing ones stay.
+5.	Search, filters and CSV export match what is on screen, in the same order as the current sorting.
+
 
 ## How it works
 
