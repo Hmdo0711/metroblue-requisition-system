@@ -84,6 +84,7 @@ npm test
 ## Walking through the five demo checks
 
 These are the five checks the supervisor will run at the final demo. All five must pass.
+LINK TO THE DEMO CHECK VIDEO: https://drive.google.com/drive/folders/198I30nBkeyWlY3xIMEhh82ZzHZ4UczgB
 1.	Log in as staff, create a requisition and see it Pending. Log in as admin, approve it with a note, and the timeline shows both events.
 2.	A staff member cannot see another staff member's requisitions, and cannot approve anything.
 3.	Create a monthly recurring requisition and run the generate command. The next requisition appears, linked to the original. Run it again the same day and nothing new appears.
